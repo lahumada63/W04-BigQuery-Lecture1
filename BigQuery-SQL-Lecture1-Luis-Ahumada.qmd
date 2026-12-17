@@ -1,0 +1,193 @@
+---
+title: "IC/CP-W04 BigQuery SQL Lecture 1"
+subtitle: "BigQuery SQL Basics"
+author: "Luis Ahumada"
+date: "12/12/26"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 2
+    code-copy: true
+    code-fold: false
+execute:
+  echo: true
+---
+
+# 1. SELECT / FROM / LIMIT
+
+``` sql
+SELECT event_date, event_name
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+LIMIT 20;
+```
+
+This query allows us to retrieve the event date and event name from the GA4 dataset while limiting the results to 20 rows.
+
+## Output
+
+![](images/clipboard-551978588.png)
+
+# 2. WHERE
+
+``` sql
+SELECT event_date, event_name, user_pseudo_id
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+WHERE event_name = 'purchase'
+LIMIT 50;
+```
+
+This query allows us to filter the dataset to only display purchase events and their associated user IDs. The results are limited to 50 rows.
+
+## Output
+
+![](images/clipboard-3190952528.png)
+
+![](images/clipboard-2635874950.png)
+
+![](images/clipboard-2135349863.png)
+
+# 3. ORDER BY
+
+## 3.1 Sorting Results
+
+``` sql
+SELECT event_date, event_timestamp, event_name
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+WHERE event_name = 'purchase'
+ORDER BY event_timestamp DESC
+LIMIT 20;
+```
+
+This query allows us to organize purchase events in descending order based on their timestamp to identify the 20 most recent purchase events.
+
+### Output
+
+![](images/clipboard-3141537965.png)
+
+## 3.2 Converting Timestamps
+
+``` sql
+SELECT TIMESTAMP_MICROS(event_timestamp) AS event_time,
+       event_name
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+ORDER BY event_timestamp DESC
+LIMIT 10;
+```
+
+This query converts the event timestamp into a more readable format and displays the 10 most recent events.
+
+### Output
+
+![](images/clipboard-1922082332.png)
+
+# 4. COUNT, SUM, AVG, MIN, MAX
+
+## 4.1 Count Total Events
+
+``` sql
+SELECT COUNT(*) AS event_count
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+WHERE _TABLE_SUFFIX BETWEEN '20201201' AND '20201231';
+```
+
+This query allows us to identify the total number of events recorded during December 2020.
+
+### Output
+
+![](images/clipboard-1127265506.png){width="730"}
+
+## 4.2 Count Purchase Events
+
+``` sql
+SELECT COUNT(*) AS purchase_events
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+WHERE event_name = 'purchase'
+  AND _TABLE_SUFFIX BETWEEN '20201201' AND '20201231';
+```
+
+This query allows us to identify the total number of purchase events that occurred during December 2020.
+
+### Output
+
+![](images/clipboard-670892862.png)
+
+# 5. GROUP BY
+
+## 5.1 Events by Day
+
+``` sql
+SELECT event_date, COUNT(*) AS events
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+WHERE _TABLE_SUFFIX BETWEEN '20201201' AND '20201231'
+GROUP BY event_date
+ORDER BY event_date;
+```
+
+This query groups events by date, allowing us to identify how many events occurred each day throughout December 2020.
+
+### Output
+
+![](images/clipboard-1745203711.png)
+
+![](images/clipboard-2587742976.png)
+
+## 5.2 Top Event Types
+
+``` sql
+SELECT event_name, COUNT(*) AS events
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+WHERE _TABLE_SUFFIX BETWEEN '20201201' AND '20201231'
+GROUP BY event_name
+ORDER BY events DESC
+LIMIT 15;
+```
+
+This query allows us to identify the 15 most frequently recorded event types during December 2020 by organizing the results from highest to lowest.
+
+### Output
+
+![](images/clipboard-2208210843.png)
+
+# 6. HAVING
+
+``` sql
+SELECT event_name, COUNT(*) AS events
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+WHERE _TABLE_SUFFIX BETWEEN '20201201' AND '20201231'
+GROUP BY event_name
+HAVING COUNT(*) >= 50000
+ORDER BY events DESC;
+```
+
+This query filters the grouped results to identify event types that occurred at least 50,000 times during December 2020.
+
+## Output
+
+![](images/clipboard-1186798906.png)
+
+# 7. Wildcard Tables and \_TABLE_SUFFIX
+
+``` sql
+SELECT event_date, COUNT(*) AS events
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+WHERE _TABLE_SUFFIX BETWEEN '20201201' AND '20201207'
+GROUP BY event_date
+ORDER BY event_date;
+```
+
+This query allows us to limit the data being analyzed to the first seven days of December 2020 and identify the total number of events recorded each day.
+
+## Output
+
+![](images/clipboard-2024788867.png){width="807"}
+
+# Appendix
+
+## GitHub Pages
+
+[View GitHub Pages](https://lahumada63.github.io/W04-BigQuery-Lecture1/)
+
+## GitHub Repository
+
+[View GitHub Repository](https://github.com/lahumada63/W04-BigQuery-Lecture1)
